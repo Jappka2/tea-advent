@@ -394,12 +394,6 @@
     const f = [];
     if (D.fav) f.push({ ico: `<span class="wr-dot" style="--c:${liquor(D.fav.type)}">${icon('leaf', 22)}</span>`, html: `Your favourite kind is <b>${esc(D.fav.type)}</b>, ${fmt(D.fav.avg)} out of 5 on average over ${plural(D.fav.n, 'cup')}.` });
     if (D.moods[0]) f.push({ ico: mood(D.moods[0].key, 34), html: `Most common feeling: <b>${D.moods[0].label.toLowerCase()}</b> (${D.moods[0].n}×).` });
-    if (D.places[0]) {
-      const p = D.places[0];
-      const where = { home: 'at your place', together: 'together', out: 'on the go', work: 'at work' }[p.key];
-      f.push({ ico: icon(p.key, 26), html: `Most cups were drunk <b>${where}</b> (${p.n}×).` });
-    }
-    if (D.second.shared) f.push({ ico: icon('heart', 26), html: `You shared the second tea bag <b>${plural(D.second.shared, 'time')}</b>.` });
     if (D.streak >= 3) f.push({ ico: icon('flame', 26), html: `Longest streak: <b>${D.streak} days</b> in a row without missing a door.` });
     if (D.photos) f.push({ ico: icon('camera', 26), html: `<b>${plural(D.photos, 'photo')}</b> of pretty cups.` });
     if (D.milk) f.push({ ico: icon('milk', 26), html: `<b>${plural(D.milk, 'cup')}</b> with a splash of milk.` });

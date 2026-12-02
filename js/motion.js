@@ -162,8 +162,76 @@
     });
   }
 
-  /* No audio in this app (by request). sfx.play() is kept as a silent no-op so callers stay simple. */
-  const sfx = { muted: true, play() {} };
+  /* ---------- very soft sounds ----------
+     Only gentle, pure tones (felt-piano style): slow attacks, long soft fades, warm filter, quiet.
+     No samples and no noise, so nothing can click, pop or hiss. All notes come from one calm key
+     (C major pentatonic + maj7 colours) so every sound fits with every other. Most UI stays silent. */
+  const sfx = {
+    muted: localStorage.getItem('tea-sounds') === '0',
+    ctx: null,
+    setMuted(m) { this.muted = m; localStorage.setItem('tea-sounds', m ? '0' : '1'); },
+    _ac() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        const c = this.ctx = new AC();
+        this.master = c.createGain(); this.master.gain.value = 1.6;
+        const warm = c.createBiquadFilter(); warm.type = 'lowpass'; warm.frequency.value = 2200; warm.Q.value = 0.3;
+        this.master.connect(warm); warm.connect(c.destination);
+        // a little air: a soft, dark, smooth room (smoothed noise impulse, so no hiss)
+        const len = Math.floor(c.sampleRate * 1.6), imp = c.createBuffer(2, len, c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = imp.getChannelData(ch); let lp = 0;
+          for (let i = 0; i < len; i++) { lp += 0.05 * ((Math.random() * 2 - 1) - lp); d[i] = lp * 3 * Math.min(1, i / (c.sampleRate * 0.02)) * Math.pow(1 - i / len, 3); }
+        }
+        const verb = c.createConvolver(); verb.buffer = imp;
+        const wet = c.createGain(); wet.gain.value = 0.18;
+        warm.connect(verb); verb.connect(wet); wet.connect(c.destination);
+      }
+      if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume();
+      return this.ctx;
+    },
+    // one soft "felt piano" note
+    _note(freq, { at = 0, vol = 0.03, attack = 0.012, len = 0.9 } = {}) {
+      const c = this.ctx, t = c.currentTime + 0.01 + at;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(vol, t + attack);
+      g.gain.setTargetAtTime(0, t + attack, len / 4);
+      [[1, 1], [2, 0.12], [3, 0.03]].forEach(([mul, amt]) => {
+        const o = c.createOscillator(), og = c.createGain();
+        o.type = 'sine'; o.frequency.value = freq * mul; og.gain.value = amt;
+        o.connect(og); og.connect(g); o.start(t); o.stop(t + attack + len * 1.6);
+      });
+      g.connect(this.master);
+    },
+    N: { G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, E6: 1318.5, F4: 349.23, A3: 220 },
+    play(name) {
+      if (this.muted) return;
+      const c = this._ac(); if (!c) return;
+      const n = this.N, p = (f, o) => this._note(f, o);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+      switch (name) {
+        case 'stamp': p(pick([n.C5, n.D5, n.E5, n.G5, n.A5]), { vol: 0.035, len: 0.7 }); break;      // a teacup rating
+        case 'pop': p(pick([n.G4, n.A4, n.C5]), { vol: 0.022, len: 0.5 }); break;                       // picking a chip
+        case 'open': [n.C5, n.E5, n.G5, n.B5].forEach((f, i) => p(f, { at: i * 0.14, vol: 0.026, attack: 0.03, len: 1.6 })); break; // the lid opens
+        case 'chime': [n.F4, n.A4, n.C5, n.E5].forEach((f, i) => p(f, { at: i * 0.05, vol: 0.022, attack: 0.25, len: 2.6 })); break; // tea is ready
+        case 'tada': [n.C5, n.E5, n.G5, n.B5, n.D5 * 2].forEach((f, i) => p(f, { at: i * 0.11, vol: 0.022, attack: 0.02, len: 1.4 })); break; // a tea is saved
+        case 'sparkle': p(n.E6, { vol: 0.01, len: 0.8 }); break;
+        case 'meow': case 'purr': case 'squeak': case 'bubble': p(n.A5, { vol: 0.016, len: 0.35 }); p(n.E5, { at: 0.12, vol: 0.016, len: 0.5 }); break; // a tiny "mrrp"
+        default: break; // tap, paper, whoosh, pour, drum, tick: silent on purpose
+      }
+    },
+  };
+  document.addEventListener('visibilitychange', () => { if (sfx.ctx) { if (document.hidden) sfx.ctx.suspend(); else sfx.ctx.resume(); } });
+  // iOS only lets audio start from a real tap (touchend / click); keep trying until it runs
+  const UNLOCK = ['touchend', 'click', 'keydown'];
+  const unlock = () => {
+    if (sfx.muted) return;
+    const c = sfx._ac();
+    if (c && c.state === 'running') UNLOCK.forEach((e) => window.removeEventListener(e, unlock, true));
+  };
+  UNLOCK.forEach((e) => window.addEventListener(e, unlock, true));
 
   window.Motion = { spring, settleTime, animate, to, set, boing, pressable, wait, rng, haptic, tilt, sfx, reduced };
 })();

@@ -22,10 +22,8 @@ const CATS = [
 ];
 const TYPES = [['Rooibos', '#b5532f'], ['Herbal', '#c9a640'], ['Fruit', '#c92a5c'], ['Other', '#8a5a3a']];
 const MOODS = [['love', 'In love'], ['cosy', 'Cosy'], ['calm', 'Calm'], ['curious', 'Curious'], ['meh', 'Meh'], ['nope', 'Nope']];
-const PLACES = [['home', 'home', 'My place'], ['together', 'together', 'Together'], ['out', 'walk', 'On the go'], ['work', 'work', 'Work']];
 const BREW = [['3', '3 min'], ['4', '4 min'], ['4+', '4+ min']];
 const MILK = [['no', 'nomilk', 'No milk'], ['yes', 'milk', 'With milk']];
-const SECOND = [['shared', 'together', 'Shared it'], ['both', 'cup', 'Drank both'], ['saved', 'gift', 'Saved it']];
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -204,7 +202,7 @@ function greet() {
   else line = pick([`${hi}, ${state.name}! Door ${today} is waiting.`, `Door ${today}! Door ${today}! Open it!`, `Psst… door ${today} is today.`]);
   setTimeout(() => say(line, 'cat'), 900);
 }
-const CAT_LINES = ['Mrrp!', 'Is it tea time yet?', 'I helped. (I did not help.)', 'Pet me again.', 'That box smells like adventure.', 'The second tea bag is mine.'];
+const CAT_LINES = ['Mrrp!', 'Is it tea time yet?', 'I helped. (I did not help.)', 'Pet me again.', 'That box smells like adventure.', 'Can I have a sip?'];
 const MISO_LINES = ['Relax. Steep. Repeat.', 'I am at peace.', 'A warm cup is the answer.', 'Have you tried sitting very still?', '…', 'Wake me when the tea is ready.'];
 
 /* ---------- calendar ---------- */
@@ -402,16 +400,12 @@ function renderEditor(existing) {
     <div class="section-label">How did it make you feel?</div>
     <div class="moods" data-group="mood">${MOODS.map(([k, l]) => `<button class="mood ${d.mood === k ? 'on' : ''}" data-act="mood" data-v="${k}"><span class="m-face">${A.mood(k)}</span>${l}</button>`).join('')}</div>
 
-    <div class="section-label">Where did you drink it?</div>
-    <div class="chips" data-group="where">${PLACES.map(([k, i, l]) => chip('where', k, l, `<span class="c-ico">${A.icon(i)}</span>`, d.where === k)).join('')}</div>
 
     <div class="section-label">How you brewed it</div>
     <div class="chips" data-group="brew">${BREW.map(([k, l]) => chip('brew', k, l, `<span class="c-ico">${A.icon('clock')}</span>`, d.brew === k)).join('')}</div>
     <div style="height:8px"></div>
     <div class="chips" data-group="milk">${MILK.map(([k, i, l]) => chip('milk', k, l, `<span class="c-ico">${A.icon(i)}</span>`, d.milk === k)).join('')}</div>
 
-    <div class="section-label">The second tea bag</div>
-    <div class="chips" data-group="second">${SECOND.map(([k, i, l]) => chip('second', k, l, `<span class="c-ico">${A.icon(i)}</span>`, d.second === k)).join('')}</div>
 
     <div class="section-label">A little note to future you</div>
     <label class="field"><textarea id="ed-notes" maxlength="1500" placeholder="What did it taste like? What did it remind you of? What happened today?">${esc(d.notes)}</textarea></label>
@@ -473,7 +467,7 @@ $('#editor').addEventListener('click', async (ev) => {
       dirty = true;
       return;
     }
-    case 'type': case 'where': case 'brew': case 'milk': case 'second': {
+    case 'type': case 'brew': case 'milk': {
       draft[act] = draft[act] === v ? '' : v;
       t.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.v === draft[act]));
       M.sfx.play('pop');
@@ -628,6 +622,11 @@ document.querySelectorAll('.tab').forEach((t) => {
 });
 
 /* ---------- settings ---------- */
+$('#tog-sound').onclick = () => {
+  M.sfx.setMuted(!M.sfx.muted);
+  $('#tog-sound').classList.toggle('on', !M.sfx.muted);
+  M.sfx.play('stamp');
+};
 $('#btn-tilt').onclick = async () => {
   if (state.tiltOn !== false && tiltUnsub) {
     state.tiltOn = false; persist(); stopTilt();
@@ -646,6 +645,7 @@ function openSettings() {
     ? `Last backup: ${new Date(state.lastBackup).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`
     : 'No backup yet.';
   $('#btn-tilt').textContent = tiltUnsub ? 'Turn off' : 'Turn on';
+  $('#tog-sound').classList.toggle('on', !M.sfx.muted);
   const card = $('#install-card');
   if (!standalone && isIOS) {
     card.classList.remove('hidden');

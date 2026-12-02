@@ -1,5 +1,5 @@
 // Offline support: network first (so updates arrive), cache as fallback.
-const CACHE = 'tea-advent-v10';
+const CACHE = 'tea-advent-v11';
 const ASSETS = ['./', './index.html', './css/base.css', './css/art.css', './css/ritual.css', './css/wrapped.css', './js/motion.js', './js/art.js', './js/ritual.js', './js/wrapped.js', './js/app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
