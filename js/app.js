@@ -752,8 +752,20 @@ function showApp() {
   [$('#open-settings'), ...document.querySelectorAll('.tab')].forEach((b) => M.pressable(b, null));
 }
 
+/* ---------- no zooming, like a real app ----------
+   iPhone Safari ignores user-scalable=no, so block pinch-zoom here (Safari's gesture events and
+   two-finger moves). Double-tap zoom is switched off with touch-action: manipulation in base.css,
+   which keeps quick repeated taps (like rating several teacups) working. One-finger taps,
+   scrolling and the lid swipe are untouched. */
+function lockZoom() {
+  const stop = (e) => e.preventDefault();
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) => document.addEventListener(t, stop, { passive: false }));
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+}
+
 /* ---------- start ---------- */
 async function start() {
+  lockZoom();
   makeSnow();
   await loadState();
   if (matchMedia('(pointer: fine)').matches) startTilt();

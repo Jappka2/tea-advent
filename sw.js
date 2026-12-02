@@ -1,6 +1,6 @@
 // Offline support: always ask the network for the newest version first (revalidating past the
 // browser's 10-minute HTTP cache), fall back to the saved copy when offline.
-const CACHE = 'tea-advent-v12';
+const CACHE = 'tea-advent-v13';
 const ASSETS = ['./', './index.html', './css/base.css', './css/art.css', './css/ritual.css', './css/wrapped.css', './js/motion.js', './js/art.js', './js/ritual.js', './js/wrapped.js', './js/app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

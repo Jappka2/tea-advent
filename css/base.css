@@ -400,3 +400,6 @@ svg { display: block; }
 /* bigger, more readable scores on tasted doors */
 .door.done .score { font-size: 13px; gap: 1px; }
 .door.done .score svg { width: 15px; height: 15px; }
+
+/* Feel like a real app: no double-tap zoom anywhere (also removes the tap delay) */
+html, body, button, a, input, textarea, label { touch-action: manipulation; }
