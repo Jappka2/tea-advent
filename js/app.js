@@ -759,7 +759,7 @@ async function start() {
   if (matchMedia('(pointer: fine)').matches) startTilt();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !/localhost|127\.0\.0\.1/.test(location.hostname)) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
   // iOS only allows motion access from a real tap. If she already allowed it once, re-enable it on her
   // first tap (but never on a door tap, so no prompt can ever pop up while a cube is opening).

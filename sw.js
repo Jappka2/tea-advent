@@ -1,9 +1,10 @@
-// Offline support: network first (so updates arrive), cache as fallback.
-const CACHE = 'tea-advent-v11';
+// Offline support: always ask the network for the newest version first (revalidating past the
+// browser's 10-minute HTTP cache), fall back to the saved copy when offline.
+const CACHE = 'tea-advent-v12';
 const ASSETS = ['./', './index.html', './css/base.css', './css/art.css', './css/ritual.css', './css/wrapped.css', './js/motion.js', './js/art.js', './js/ritual.js', './js/wrapped.js', './js/app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 self.addEventListener('activate', (e) => {
@@ -13,7 +14,7 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-cache' })
       .then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); return r; })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
   );
