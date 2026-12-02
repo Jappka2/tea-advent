@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#16352b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tea Advent">
+<title>Tea Advent</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/art.css">
+<link rel="stylesheet" href="css/ritual.css">
+<link rel="stylesheet" href="css/wrapped.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true">
+  <div class="sky-layer far"></div>
+  <div class="sky-layer near"></div>
+</div>
+
+<!-- Welcome -->
+<section id="welcome" class="hidden">
+  <div class="wel-stage">
+    <div class="wel-cast">
+      <div class="wel-miso" id="wel-miso"></div>
+      <div class="wel-cat" id="wel-cat"></div>
+    </div>
+    <h1 class="wel-title"><span>Tea</span><span>Advent</span></h1>
+    <p class="wel-lead">24 little doors, 24 cups of tea,<br>and two new friends to share them with.</p>
+    <div class="wel-form">
+      <label for="welcome-name">What's your name?</label>
+      <input id="welcome-name" type="text" autocomplete="given-name" placeholder="Your name" maxlength="30">
+      <button id="welcome-go" class="btn foil">Open my calendar</button>
+    </div>
+    <p id="welcome-ios" class="wel-hint hidden"></p>
+  </div>
+</section>
+
+<!-- Main app -->
+<main id="app" class="hidden">
+  <header class="top">
+    <div class="top-text">
+      <div class="eyebrow" id="greeting">December 2026</div>
+      <h1 id="title">Tea Advent</h1>
+    </div>
+    <button id="open-settings" class="icon-btn" aria-label="Settings"></button>
+  </header>
+
+  <div id="view-calendar" class="view">
+    <div id="banners"></div>
+    <div class="scene" id="scene">
+      <div class="cat-perch" id="cat-perch"><div class="bubble hidden" id="cat-bubble"></div></div>
+      <div class="box" id="box">
+        <div class="box-sheen" aria-hidden="true"></div>
+        <div id="grid" class="grid"></div>
+      </div>
+      <div class="miso-perch" id="miso-perch"></div>
+    </div>
+    <div class="progress-row">
+      <div class="progress"><div id="progress-bar"></div></div>
+      <span id="progress-text"></span>
+    </div>
+    <div id="today-card"></div>
+  </div>
+
+  <div id="view-wrapped" class="view hidden"></div>
+
+  <nav class="tabs">
+    <span class="tab-pill" id="tab-pill"></span>
+    <button class="tab active" data-view="calendar"><span class="tab-ico" data-icon="calendar"></span>Calendar</button>
+    <button class="tab" data-view="wrapped"><span class="tab-ico" data-icon="trophy"></span>My Teas</button>
+  </nav>
+</main>
+
+<!-- Editor sheet -->
+<section id="editor" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-inner" id="editor-body"></div>
+</section>
+
+<!-- Settings sheet -->
+<section id="settings" class="sheet hidden" role="dialog" aria-modal="true">
+  <div class="sheet-inner">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2>Settings</h2>
+      <button class="icon-btn dark" data-close="settings" aria-label="Close" data-icon="close"></button>
+    </div>
+    <label class="field">
+      <span>Your name</span>
+      <input id="set-name" type="text" maxlength="30">
+    </label>
+
+    <div class="card soft">
+      <h3><span class="h-ico" data-icon="backup"></span>Backup</h3>
+      <p>Everything lives on this phone only, nothing is uploaded. Save a backup now and then so a lost phone can't take your tea memories with it.</p>
+      <p id="backup-status" class="muted"></p>
+      <button id="btn-export" class="btn primary">Save a backup</button>
+      <label class="btn ghost file-btn">Restore from backup
+        <input id="file-import" type="file" accept="application/json,.json">
+      </label>
+    </div>
+
+    <div class="card soft">
+      <h3><span class="h-ico" data-icon="sparkle"></span>Magic</h3>
+      <div class="set-row"><span>Tilt effects</span><button class="btn small ghost" id="btn-tilt">Turn on</button></div>
+    </div>
+
+    <div id="install-card" class="card soft hidden">
+      <h3><span class="h-ico" data-icon="share"></span>Add to Home Screen</h3>
+      <p id="install-text"></p>
+    </div>
+
+    <p class="muted small center">Made with love for this December</p>
+  </div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="file-photo" type="file" accept="image/*" hidden>
+
+<script src="js/motion.js"></script>
+<script src="js/art.js"></script>
+<script src="js/ritual.js"></script>
+<script src="js/wrapped.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

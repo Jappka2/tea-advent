@@ -1,0 +1,4 @@
+# Only the app itself is published. Test pages, design notes and local tool settings stay on this computer.
+dev/
+docs/
+.claude/
